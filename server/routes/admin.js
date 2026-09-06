@@ -1,0 +1,1 @@
+import{Router}from"express";import{protect,roles}from"../middleware/auth.js";import{getFare,setFare}from"../controllers/admin.js";const r=Router();r.get("/fare-settings",protect,roles("admin"),getFare);r.patch("/fare-settings",protect,roles("admin"),setFare);export default r;

@@ -1,0 +1,1 @@
+import{Router}from"express";import{protect,roles}from"../middleware/auth.js";import*as c from"../controllers/driver.js";const r=Router();r.get("/profile",protect,roles("driver"),c.profile);r.patch("/profile",protect,roles("driver"),c.update);r.get("/",protect,roles("admin"),c.list);r.patch("/:id/verify",protect,roles("admin"),c.verify);export default r;

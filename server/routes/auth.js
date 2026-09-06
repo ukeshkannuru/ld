@@ -1,0 +1,1 @@
+import{Router}from"express";import{sendLoginOtp,sendRegisterOtp,verify,me}from"../controllers/auth.js";import{protect}from"../middleware/auth.js";const r=Router();r.post("/send-login-otp",sendLoginOtp);r.post("/send-register-otp",sendRegisterOtp);r.post("/verify-otp",verify);r.get("/me",protect,me);export default r;

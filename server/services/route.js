@@ -1,0 +1,1 @@
+export function route(a,b){const rad=x=>x*Math.PI/180,R=6371,dl=rad(b.latitude-a.latitude),dn=rad(b.longitude-a.longitude),x=Math.sin(dl/2)**2+Math.cos(rad(a.latitude))*Math.cos(rad(b.latitude))*Math.sin(dn/2)**2,d=R*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x))*1.2;return{distanceKm:+d.toFixed(2),durationMin:Math.max(1,Math.round(d/35*60))};}

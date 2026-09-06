@@ -1,0 +1,1 @@
+import api from"./api";export const auth={loginOtp:d=>api.post("/auth/send-login-otp",d).then(r=>r.data),registerOtp:d=>api.post("/auth/send-register-otp",d).then(r=>r.data),verify:d=>api.post("/auth/verify-otp",d).then(r=>r.data),me:()=>api.get("/auth/me").then(r=>r.data)};

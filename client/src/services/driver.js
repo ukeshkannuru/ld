@@ -1,0 +1,1 @@
+import api from"./api";export const drivers={profile:()=>api.get("/drivers/profile").then(r=>r.data),update:d=>api.patch("/drivers/profile",d).then(r=>r.data),list:()=>api.get("/drivers").then(r=>r.data),verify:(id,status)=>api.patch(`/drivers/${id}/verify`,{status}).then(r=>r.data)};
