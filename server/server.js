@@ -1,2 +1,59 @@
-import "dotenv/config"; import express from "express"; import cors from "cors"; import http from "http"; import { Server } from "socket.io"; import { connectDB } from "./config/db.js"; import auth from "./routes/auth.js"; import booking from "./routes/booking.js"; import driver from "./routes/driver.js"; import admin from "./routes/admin.js";
-const app = express(), server = http.createServer(app), io = new Server(server, { cors: { origin: process.env.CLIENT_URL || "http://localhost:5173", credentials: true } }); app.set("io", io); app.use(cors({ origin: process.env.CLIENT_URL || "http://localhost:5173", credentials: true })); app.use(express.json({ limit: "2mb" })); app.get("/api/health", (q, s) => s.json({ ok: true })); app.use("/api/auth", auth); app.use("/api/bookings", booking); app.use("/api/drivers", driver); app.use("/api/admin", admin); io.on("connection", s => s.on("join-booking", id => id && s.join(`booking:${id}`))); app.use((e, q, s, n) => { console.error(e); s.status(e.status || 500).json({ message: e.message || "Internal server error." }) }); connectDB().then(() => server.listen(+(process.env.PORT || 5000), () => console.log(`API running on http://localhost:${process.env.PORT || 5000}`))).catch(e => { console.error("MongoDB connection failed:", e.message); process.exit(1) });
+import "dotenv/config";
+import express from "express";
+import cors from "cors";
+import http from "http";
+import { Server } from "socket.io";
+
+import { connectDB } from "./config/db.js";
+import auth from "./routes/auth.js";
+import booking from "./routes/booking.js";
+import driver from "./routes/driver.js";
+import admin from "./routes/admin.js";
+
+const app = express();
+
+const server = http.createServer(app);
+
+const io = new Server(server, {
+    cors: {
+        origin: process.env.CLIENT_URL || "http://localhost:5173",
+        credentials: true
+    }
+});
+
+app.set("io", io);
+
+app.use(
+    cors({
+        origin: process.env.CLIENT_URL || "http://localhost:5173",
+        credentials: true
+    })
+);
+
+app.use(express.json({ limit: "2mb" }));
+
+app.get("/api/health", (q, s) => s.json({ ok: true }));
+
+app.use("/api/auth", auth);
+app.use("/api/bookings", booking);
+app.use("/api/drivers", driver);
+app.use("/api/admin", admin);
+
+io.on("connection", s =>
+    s.on("join-booking", id => id && s.join(`booking:${id}`))
+);
+
+app.use((e, q, s, n) => {
+    console.error(e);
+    s.status(e.status || 500).json({
+        message: e.message || "Internal server error."
+    });
+});
+
+connectDB().then(() => {
+    server.listen(
+        +(process.env.PORT || 5000),
+        "0.0.0.0",
+        () => console.log(`API running on port ${process.env.PORT || 5000}`)
+    );
+});
