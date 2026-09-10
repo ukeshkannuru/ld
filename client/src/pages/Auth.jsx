@@ -3,8 +3,9 @@ import { Link, useNavigate } from "react-router-dom";
 import { auth } from "../services/auth";
 import { useAuth } from "../context/AuthContext";
 
-
 export default function Auth({ register = false }) {
+    const navigate = useNavigate();
+    const { login } = useAuth();
 
     const [form, setForm] = useState({
         name: "",
@@ -14,103 +15,109 @@ export default function Auth({ register = false }) {
         role: "customer"
     });
 
-    const [message, setMessage] = useState("");
-    const [busy, setBusy] = useState(false);
+    const [error, setError] = useState("");
+    const [success, setSuccess] = useState("");
+    const [loading, setLoading] = useState(false);
 
-    const { login } = useAuth();
-    const navigate = useNavigate();
+    function change(e) {
+        setForm({
+            ...form,
+            [e.target.name]: e.target.value
+        });
 
+        // Remove old error as soon as user starts correcting the form
+        if (error) {
+            setError("");
+        }
+    }
 
-    const updateField = (field, value) => {
-        setForm((previous) => ({
-            ...previous,
-            [field]: value
-        }));
-    };
+    async function submit(e) {
+        e.preventDefault();
 
+        setError("");
+        setSuccess("");
 
-    async function handleSubmit(event) {
-
-        event.preventDefault();
-
-        setMessage("");
-
-
+        // Registration validation
         if (register) {
-
             if (!form.name.trim()) {
-                setMessage("Please enter your name.");
+                setError("Please enter your name.");
                 return;
             }
 
             if (!form.email.trim()) {
-                setMessage("Please enter your email.");
+                setError("Please enter your email.");
                 return;
             }
 
             if (!form.password) {
-                setMessage("Please enter a password.");
+                setError("Please enter a password.");
                 return;
             }
 
             if (form.password.length < 6) {
-                setMessage("Password must be at least 6 characters.");
+                setError(
+                    "Password must be at least 6 characters."
+                );
                 return;
             }
 
             if (form.password !== form.confirmPassword) {
-                setMessage("Passwords do not match.");
+                setError("Passwords do not match.");
+                return;
+            }
+        } else {
+            // Login validation
+            if (!form.email.trim()) {
+                setError("Please enter your email.");
+                return;
+            }
+
+            if (!form.password) {
+                setError("Please enter your password.");
                 return;
             }
         }
 
+        setLoading(true);
 
         try {
-
-            setBusy(true);
-
-
-            let data;
-
+            let result;
 
             if (register) {
-
-                data = await auth.register({
-                    name: form.name,
-                    email: form.email,
+                result = await auth.register({
+                    name: form.name.trim(),
+                    email: form.email.trim().toLowerCase(),
                     password: form.password,
                     role: form.role
                 });
 
+                setSuccess(
+                    "Registration successful. Logging you in..."
+                );
             } else {
-
-                data = await auth.login({
-                    email: form.email,
+                result = await auth.login({
+                    email: form.email.trim().toLowerCase(),
                     password: form.password
                 });
-
             }
 
-
-            login(data);
+            login(result);
 
             navigate("/dashboard");
 
+        } catch (err) {
+            console.error("Authentication error:", err);
 
-        } catch (error) {
+            const message =
+                err.response?.data?.message ||
+                "Something went wrong. Please try again.";
 
-            setMessage(
-                error.response?.data?.message ||
-                "Something went wrong. Please try again."
-            );
+            setError(message);
 
         } finally {
-
-            setBusy(false);
-
+            setLoading(false);
         }
     }
-
 
     return (
         <main className="auth">
@@ -121,43 +128,92 @@ export default function Auth({ register = false }) {
                     LOAD TRANSPORTER
                 </span>
 
-
                 <h1>
-                    {register
-                        ? "Create account"
-                        : "Login"}
+                    {register ? "Create Account" : "Login"}
                 </h1>
 
+                <p className="auth-subtitle">
+                    {register
+                        ? "Register to book and manage your transportation."
+                        : "Login to continue to your account."
+                    }
+                </p>
 
-                <form onSubmit={handleSubmit}>
+
+                {/* ERROR MESSAGE */}
+
+                {error && (
+                    <div
+                        className="auth-error"
+                        role="alert"
+                    >
+                        <span className="auth-error-icon">
+                            !
+                        </span>
+
+                        <div>
+                            <strong>
+                                {error.includes("does not exist")
+                                    ? "Account not found"
+                                    : error.includes("Invalid email")
+                                        ? "Login failed"
+                                        : "Error"
+                                }
+                            </strong>
+
+                            <p>{error}</p>
+
+                            {!register &&
+                                error.includes("does not exist") && (
+                                    <Link to="/register">
+                                        Create an account
+                                    </Link>
+                                )
+                            }
+                        </div>
+                    </div>
+                )}
+
+
+                {/* SUCCESS MESSAGE */}
+
+                {success && (
+                    <div
+                        className="auth-success"
+                        role="status"
+                    >
+                        ✓ {success}
+                    </div>
+                )}
+
+
+                <form onSubmit={submit}>
 
                     {register && (
                         <>
-                            <label>Name</label>
+                            <label>
+                                Full Name
+                            </label>
 
                             <input
                                 type="text"
+                                name="name"
+                                placeholder="Enter your name"
                                 value={form.name}
-                                onChange={(event) =>
-                                    updateField(
-                                        "name",
-                                        event.target.value
-                                    )
-                                }
-                                placeholder="Your name"
+                                onChange={change}
+                                disabled={loading}
                             />
 
 
-                            <label>Account type</label>
+                            <label>
+                                Account Type
+                            </label>
 
                             <select
+                                name="role"
                                 value={form.role}
-                                onChange={(event) =>
-                                    updateField(
-                                        "role",
-                                        event.target.value
-                                    )
-                                }
+                                onChange={change}
+                                disabled={loading}
                             >
                                 <option value="customer">
                                     Customer
@@ -171,34 +227,32 @@ export default function Auth({ register = false }) {
                     )}
 
 
-                    <label>Email</label>
+                    <label>
+                        Email
+                    </label>
 
                     <input
                         type="email"
-                        value={form.email}
-                        onChange={(event) =>
-                            updateField(
-                                "email",
-                                event.target.value
-                            )
-                        }
+                        name="email"
                         placeholder="you@example.com"
+                        value={form.email}
+                        onChange={change}
+                        disabled={loading}
                         autoComplete="email"
                     />
 
 
-                    <label>Password</label>
+                    <label>
+                        Password
+                    </label>
 
                     <input
                         type="password"
-                        value={form.password}
-                        onChange={(event) =>
-                            updateField(
-                                "password",
-                                event.target.value
-                            )
-                        }
+                        name="password"
                         placeholder="Enter password"
+                        value={form.password}
+                        onChange={change}
+                        disabled={loading}
                         autoComplete={
                             register
                                 ? "new-password"
@@ -215,49 +269,39 @@ export default function Auth({ register = false }) {
 
                             <input
                                 type="password"
-                                value={form.confirmPassword}
-                                onChange={(event) =>
-                                    updateField(
-                                        "confirmPassword",
-                                        event.target.value
-                                    )
-                                }
+                                name="confirmPassword"
                                 placeholder="Confirm password"
+                                value={form.confirmPassword}
+                                onChange={change}
+                                disabled={loading}
                                 autoComplete="new-password"
                             />
                         </>
                     )}
 
 
+                    {/* LOGIN / REGISTER BUTTON */}
+
                     <button
                         type="submit"
                         className="btn primary full"
-                        disabled={
-                            busy ||
-                            !form.email ||
-                            !form.password
-                        }
+                        disabled={loading}
                     >
-                        {busy
-                            ? register
-                                ? "Creating account..."
-                                : "Logging in..."
+                        {loading
+                            ? "Please wait..."
                             : register
                                 ? "Create Account"
-                                : "Login"}
+                                : "Login"
+                        }
                     </button>
 
                 </form>
 
 
-                {message && (
-                    <div className="notice">
-                        {message}
-                    </div>
-                )}
+                {/* SWITCH LOGIN / REGISTER */}
 
+                <div className="auth-switch">
 
-                <p>
                     {register ? (
                         <>
                             Already have an account?{" "}
@@ -273,7 +317,8 @@ export default function Auth({ register = false }) {
                             </Link>
                         </>
                     )}
-                </p>
+
+                </div>
 
             </div>
 
