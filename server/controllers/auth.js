@@ -1,6 +1,135 @@
-import User from "../models/User.js";import Driver from "../models/Driver.js";import Otp from "../models/Otp.js";import {newOtp,hashOtp} from "../utils/otp.js";import {tokenFor} from "../utils/token.js";import {sendOtp} from "../services/notify.js";
-const dest=(b,c)=>String(c==="phone"?b.phone:b.email||"").trim().toLowerCase();
-async function send(req,res,next,register){try{const c=req.body.channel==="phone"?"phone":"email",to=dest(req.body,c);if(!to)return res.status(400).json({message:"Email or phone is required."});if(register&&!req.body.name)return res.status(400).json({message:"Name is required."});if(register){const exists=await User.findOne(c==="phone"?{phone:to}:{email:to});if(exists)return res.status(409).json({message:"Account already exists. Login instead."});}const otp=newOtp();await Otp.deleteMany({destination:to,channel:c});await Otp.create({destination:to,channel:c,otpHash:hashOtp(otp),name:req.body.name||"",role:req.body.role==="driver"?"driver":"customer",expiresAt:new Date(Date.now()+10*60e3)});const r=await sendOtp(c,to,otp);res.json({message:r.demo?"OTP generated in development mode; check the server terminal.":"OTP sent.",...(r.demo?{demoOtp:otp}:{})});}catch(e){next(e);}}
-export const sendLoginOtp=(q,s,n)=>send(q,s,n,false);export const sendRegisterOtp=(q,s,n)=>send(q,s,n,true);
-export async function verify(req,res,next){try{const c=req.body.channel==="phone"?"phone":"email",to=dest(req.body,c),code=String(req.body.otp||"");const o=await Otp.findOne({destination:to,channel:c}).sort({createdAt:-1});if(!o||o.expiresAt<new Date())return res.status(400).json({message:"OTP expired."});if(hashOtp(code)!==o.otpHash&&!(process.env.NODE_ENV!=="production"&&code==="123456"))return res.status(400).json({message:"Invalid OTP."});let u=await User.findOne(c==="phone"?{phone:to}:{email:to});if(!u){u=await User.create({name:o.name||"User",[c]:to,role:o.role||"customer"});if(u.role==="driver")await Driver.create({user:u._id});}await Otp.deleteMany({destination:to,channel:c});res.json({token:tokenFor(u),user:{id:u._id,name:u.name,email:u.email||"",phone:u.phone||"",role:u.role}});}catch(e){next(e);}}
-export const me=(req,res)=>res.json(req.user);
+import bcrypt from "bcryptjs";
+import User from "../models/User.js";
+import Driver from "../models/Driver.js";
+import { tokenFor } from "../utils/token.js";
+
+
+export async function register(req, res, next) {
+    try {
+        const { name, email, password, role } = req.body;
+
+        if (!name || !email || !password) {
+            return res.status(400).json({
+                message: "Name, email and password are required."
+            });
+        }
+
+        if (password.length < 6) {
+            return res.status(400).json({
+                message: "Password must be at least 6 characters."
+            });
+        }
+
+        const normalizedEmail = email.trim().toLowerCase();
+
+        const existingUser = await User.findOne({
+            email: normalizedEmail
+        });
+
+        if (existingUser) {
+            return res.status(409).json({
+                message: "User already exists. Please login."
+            });
+        }
+
+        const hashedPassword = await bcrypt.hash(password, 10);
+
+        const userRole = role === "driver" ? "driver" : "customer";
+
+        const user = await User.create({
+            name: name.trim(),
+            email: normalizedEmail,
+            password: hashedPassword,
+            role: userRole
+        });
+
+        if (user.role === "driver") {
+            await Driver.create({
+                user: user._id
+            });
+        }
+
+        res.status(201).json({
+            message: "Registration successful.",
+            token: tokenFor(user),
+            user: {
+                id: user._id,
+                name: user.name,
+                email: user.email,
+                phone: user.phone || "",
+                role: user.role
+            }
+        });
+
+    } catch (error) {
+        next(error);
+    }
+}
+
+
+export async function login(req, res, next) {
+    try {
+        const { email, password } = req.body;
+
+        if (!email || !password) {
+            return res.status(400).json({
+                message: "Email and password are required."
+            });
+        }
+
+        const normalizedEmail = email.trim().toLowerCase();
+
+        const user = await User.findOne({
+            email: normalizedEmail
+        });
+
+        if (!user) {
+            return res.status(404).json({
+                message: "Account does not exist. Please register."
+            });
+        }
+
+        if (!user.password) {
+            return res.status(400).json({
+                message: "This account does not have a password. Please register again."
+            });
+        }
+
+        const passwordMatch = await bcrypt.compare(
+            password,
+            user.password
+        );
+
+        if (!passwordMatch) {
+            return res.status(401).json({
+                message: "Invalid email or password."
+            });
+        }
+
+        res.json({
+            message: "Login successful.",
+            token: tokenFor(user),
+            user: {
+                id: user._id,
+                name: user.name,
+                email: user.email || "",
+                phone: user.phone || "",
+                role: user.role
+            }
+        });
+
+    } catch (error) {
+        next(error);
+    }
+}
+
+
+export const me = (req, res) => {
+    res.json({
+        id: req.user._id,
+        name: req.user.name,
+        email: req.user.email || "",
+        phone: req.user.phone || "",
+        role: req.user.role
+    });
+};

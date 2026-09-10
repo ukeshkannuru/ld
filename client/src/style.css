@@ -6,3 +6,922 @@
 @media print{.site-header,.breadcrumbs,.booking-actions{display:none!important}.booking-page{padding:0;background:#fff}.booking-shell{max-width:none}.panel{box-shadow:none}.booking-grid{grid-template-columns:1.9fr .95fr}}
 .fare-rate-row{grid-template-columns:1.2fr repeat(5,1fr)}
 @media(max-width:900px){.fare-rate-row{grid-template-columns:1fr 1fr 1fr}.fare-rate-row>b{grid-column:1/-1}}
+
+/* =========================================================
+   LIVE LOCATION BOOKING UI
+   Add this section at the END of style.css
+========================================================= */
+
+.booking-page {
+    min-height: calc(100vh - 76px);
+    background: #f4f7fb;
+    padding: 38px 24px 60px;
+}
+
+.booking-header {
+    max-width: 1280px;
+    margin: 0 auto 24px;
+}
+
+.booking-eyebrow {
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: .15em;
+    color: #087c73;
+    margin-bottom: 7px;
+}
+
+.booking-header h1 {
+    margin: 0;
+    font-size: 34px;
+    letter-spacing: -.5px;
+    color: #10233f;
+}
+
+.booking-header p {
+    margin: 7px 0 0;
+    color: #718198;
+    font-size: 14px;
+}
+
+
+/* =========================================================
+   BOOKING LAYOUT
+========================================================= */
+
+.booking-layout {
+    max-width: 1280px;
+    margin: auto;
+    display: grid;
+    grid-template-columns: 430px minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+}
+
+
+/* =========================================================
+   BOOKING CARD
+========================================================= */
+
+.booking-card,
+.map-card {
+    background: #fff;
+    border: 1px solid #e3e9ef;
+    border-radius: 16px;
+    box-shadow: 0 7px 25px rgba(16, 35, 63, .07);
+}
+
+.booking-card {
+    padding: 25px;
+}
+
+.map-card {
+    padding: 16px;
+}
+
+
+/* =========================================================
+   CARD TITLE
+========================================================= */
+
+.card-title {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    margin-bottom: 25px;
+}
+
+.title-icon {
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    border-radius: 11px;
+    background: #dcf8f2;
+    color: #087c73;
+    font-size: 21px;
+}
+
+.card-title h2 {
+    margin: 0;
+    font-size: 18px;
+}
+
+.card-title p {
+    margin: 4px 0 0;
+    font-size: 12px;
+    color: #7a899c;
+}
+
+
+/* =========================================================
+   FORM FIELDS
+========================================================= */
+
+.booking-fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    margin-bottom: 28px;
+}
+
+.field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 800;
+    color: #34465c;
+    margin-bottom: 6px;
+}
+
+.field input,
+.field select {
+    width: 100%;
+    height: 44px;
+    padding: 0 12px;
+    border: 1px solid #d5dee8;
+    border-radius: 9px;
+    background: #fff;
+    color: #1d3048;
+    outline: none;
+    font-size: 13px;
+    transition: .2s;
+}
+
+.field input:focus,
+.field select:focus {
+    border-color: #087c73;
+    box-shadow: 0 0 0 3px rgba(8, 124, 115, .08);
+}
+
+.input-suffix {
+    position: relative;
+}
+
+.input-suffix input {
+    padding-right: 42px;
+}
+
+.input-suffix span {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #718198;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+
+/* =========================================================
+   LOCATIONS TITLE
+========================================================= */
+
+.locations-title {
+    margin-bottom: 15px;
+}
+
+.locations-title h2 {
+    margin: 0;
+    font-size: 18px;
+}
+
+.locations-title p {
+    margin: 4px 0 0;
+    font-size: 12px;
+    color: #7a899c;
+}
+
+
+/* =========================================================
+   LOCATION SEARCH
+========================================================= */
+
+.location-search {
+    position: relative;
+    margin-bottom: 12px;
+    padding: 15px;
+    border: 1px solid #e0e7ee;
+    border-radius: 13px;
+    background: #fbfcfd;
+    transition: .2s;
+}
+
+.location-search:focus-within {
+    border-color: #087c73;
+    box-shadow: 0 0 0 3px rgba(8, 124, 115, .06);
+}
+
+.location-search-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.location-dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.pickup-dot {
+    background: #18a66f;
+    box-shadow: 0 0 0 4px rgba(24, 166, 111, .12);
+}
+
+.drop-dot {
+    background: #ef5350;
+    box-shadow: 0 0 0 4px rgba(239, 83, 80, .12);
+}
+
+.location-label {
+    font-size: 13px;
+    font-weight: 900;
+    color: #1b2d45;
+}
+
+.location-help {
+    margin-top: 2px;
+    color: #7a899c;
+    font-size: 10px;
+}
+
+
+/* =========================================================
+   LOCATION INPUT
+========================================================= */
+
+.location-input-row {
+    display: flex;
+    gap: 8px;
+}
+
+.location-input-wrapper {
+    position: relative;
+    flex: 1;
+}
+
+.location-input-wrapper input {
+    width: 100%;
+    height: 44px;
+    padding: 0 38px;
+    border: 1px solid #d5dee8;
+    border-radius: 9px;
+    background: #fff;
+    outline: none;
+    color: #263950;
+    font-size: 12px;
+}
+
+.location-input-wrapper input::placeholder {
+    color: #9aa7b7;
+}
+
+.location-input-wrapper input:focus {
+    border-color: #087c73;
+}
+
+.search-icon {
+    position: absolute;
+    z-index: 2;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 13px;
+    opacity: .5;
+    pointer-events: none;
+}
+
+.search-loading {
+    position: absolute;
+    right: 13px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 10px;
+    color: #087c73;
+    animation: locationSearchPulse 1s infinite;
+}
+
+@keyframes locationSearchPulse {
+    0% {
+        opacity: .2;
+    }
+
+    50% {
+        opacity: 1;
+    }
+
+    100% {
+        opacity: .2;
+    }
+}
+
+
+/* =========================================================
+   CURRENT LOCATION BUTTON
+========================================================= */
+
+.gps-button {
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    border: 1px solid #bde2db;
+    border-radius: 9px;
+    background: #ecfaf7;
+    color: #087c73;
+    font-size: 20px;
+    font-weight: 800;
+    transition: .2s;
+}
+
+.gps-button:hover {
+    background: #dcf8f2;
+    transform: translateY(-1px);
+}
+
+.gps-button:disabled {
+    opacity: .5;
+    cursor: wait;
+}
+
+
+/* =========================================================
+   LIVE AUTOCOMPLETE SUGGESTIONS
+========================================================= */
+
+.location-suggestions {
+    position: absolute;
+    z-index: 3000;
+    left: 15px;
+    right: 15px;
+    top: calc(100% - 5px);
+    background: #fff;
+    border: 1px solid #dfe6ed;
+    border-radius: 11px;
+    overflow: hidden;
+    box-shadow: 0 15px 35px rgba(16, 35, 63, .15);
+}
+
+.suggestion-item {
+    width: 100%;
+    min-height: 57px;
+    padding: 10px 12px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    border: 0;
+    border-bottom: 1px solid #edf1f4;
+    background: #fff;
+    text-align: left;
+    color: #172b44;
+    transition: .15s;
+}
+
+.suggestion-item:last-child {
+    border-bottom: 0;
+}
+
+.suggestion-item:hover {
+    background: #f1f8f7;
+}
+
+.suggestion-icon {
+    width: 27px;
+    height: 27px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: #eef6f5;
+    font-size: 12px;
+}
+
+.suggestion-text {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.suggestion-text strong {
+    font-size: 12px;
+    color: #1c3049;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.suggestion-text small {
+    color: #7a899c;
+    font-size: 10px;
+    line-height: 1.4;
+}
+
+
+/* =========================================================
+   SELECTED LOCATION
+========================================================= */
+
+.selected-location {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-top: 8px;
+    color: #087c73;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.selected-location span:first-child {
+    width: 17px;
+    height: 17px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: #dff7ed;
+    font-size: 9px;
+}
+
+
+/* =========================================================
+   MAP SELECTION BUTTONS
+========================================================= */
+
+.map-selection-buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 13px;
+}
+
+.map-select {
+    height: 40px;
+    border: 1px solid #d6e0e8;
+    border-radius: 9px;
+    background: #fff;
+    color: #506176;
+    font-size: 11px;
+    font-weight: 800;
+    transition: .2s;
+}
+
+.map-select:hover {
+    border-color: #087c73;
+    color: #087c73;
+}
+
+.map-select span {
+    margin-right: 6px;
+    color: #98a5b4;
+}
+
+.map-select.active {
+    border-color: #087c73;
+    background: #ecfaf7;
+    color: #087c73;
+}
+
+.map-select.active span {
+    color: #18a66f;
+}
+
+.map-select.drop-active {
+    border-color: #ef5350;
+    background: #fff4f3;
+    color: #d83d3a;
+}
+
+.map-select.drop-active span {
+    color: #ef5350;
+}
+
+
+/* =========================================================
+   MAP CARD
+========================================================= */
+
+.map-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 4px 4px 13px;
+}
+
+.map-card-header h2 {
+    margin: 0;
+    font-size: 17px;
+}
+
+.map-card-header p {
+    margin: 4px 0 0;
+    color: #7a899c;
+    font-size: 11px;
+}
+
+
+/* =========================================================
+   GPS STATUS
+========================================================= */
+
+.gps-status {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 10px;
+    border-radius: 999px;
+    background: #ecfaf4;
+    color: #087c73;
+    font-size: 10px;
+    font-weight: 900;
+}
+
+.gps-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #18a66f;
+    animation: gpsStatusPulse 1.4s infinite;
+}
+
+@keyframes gpsStatusPulse {
+    0% {
+        box-shadow: 0 0 0 0 rgba(24, 166, 111, .5);
+    }
+
+    70% {
+        box-shadow: 0 0 0 7px rgba(24, 166, 111, 0);
+    }
+
+    100% {
+        box-shadow: 0 0 0 0 rgba(24, 166, 111, 0);
+    }
+}
+
+
+/* =========================================================
+   MAP
+========================================================= */
+
+.booking-map {
+    position: relative;
+    width: 100%;
+    height: 560px;
+    border: 1px solid #dce4eb;
+    border-radius: 13px;
+    overflow: hidden;
+}
+
+.booking-map .leaflet-container {
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+}
+
+.booking-map .leaflet-control-zoom {
+    border: 0 !important;
+    box-shadow: 0 3px 12px rgba(16, 35, 63, .15) !important;
+}
+
+.booking-map .leaflet-control-zoom a {
+    color: #10233f !important;
+}
+
+
+/* =========================================================
+   MAP MODE INDICATOR
+========================================================= */
+
+.map-mode-indicator {
+    position: absolute;
+    z-index: 500;
+    left: 50%;
+    bottom: 15px;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 14px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .96);
+    box-shadow: 0 5px 20px rgba(16, 35, 63, .17);
+    color: #43556b;
+    font-size: 11px;
+    white-space: nowrap;
+    backdrop-filter: blur(5px);
+}
+
+.mode-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+}
+
+.pickup-mode {
+    background: #18a66f;
+}
+
+.drop-mode {
+    background: #ef5350;
+}
+
+
+/* =========================================================
+   LIVE GPS BADGE
+========================================================= */
+
+.live-location-badge {
+    position: absolute;
+    z-index: 500;
+    top: 14px;
+    left: 14px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 11px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .96);
+    box-shadow: 0 4px 16px rgba(16, 35, 63, .14);
+    color: #087c73;
+    font-size: 10px;
+    font-weight: 900;
+    backdrop-filter: blur(5px);
+}
+
+.live-pulse {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #18a66f;
+    animation: gpsStatusPulse 1.4s infinite;
+}
+
+
+/* =========================================================
+   ROUTE SUMMARY
+========================================================= */
+
+.route-summary {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.route-stat {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 13px;
+    border: 1px solid #e3e9ef;
+    border-radius: 11px;
+    background: #fafcfd;
+}
+
+.route-stat > span {
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    border-radius: 9px;
+    background: #eef6f5;
+    font-size: 16px;
+}
+
+.route-stat div {
+    display: grid;
+    gap: 3px;
+}
+
+.route-stat small {
+    color: #7a899c;
+    font-size: 9px;
+}
+
+.route-stat strong {
+    color: #1b2e47;
+    font-size: 14px;
+}
+
+
+/* =========================================================
+   FARE CARD
+========================================================= */
+
+.fare-card {
+    margin-top: 12px;
+    padding: 16px;
+    border: 1px solid #dfe8e6;
+    border-radius: 13px;
+    background: #f8fcfb;
+}
+
+.fare-header {
+    padding-bottom: 12px;
+    margin-bottom: 6px;
+    border-bottom: 1px solid #e2ebe8;
+}
+
+.fare-header div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.fare-header span {
+    color: #66778c;
+    font-size: 11px;
+}
+
+.fare-header strong {
+    color: #087c73;
+    font-size: 24px;
+}
+
+.fare-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 0;
+    font-size: 11px;
+}
+
+.fare-row span {
+    color: #718198;
+}
+
+.fare-row b {
+    color: #263950;
+}
+
+
+/* =========================================================
+   MESSAGE
+========================================================= */
+
+.booking-message {
+    margin-top: 11px;
+    padding: 11px 13px;
+    border-radius: 9px;
+    background: #eff6ff;
+    color: #1d4ed8;
+    border: 1px solid #dbeafe;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+
+/* =========================================================
+   CALCULATE BUTTON
+========================================================= */
+
+.calculate-button {
+    width: 100%;
+    height: 47px;
+    margin-top: 12px;
+    border: 0;
+    border-radius: 10px;
+    background: #10233f;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 900;
+    transition: .2s;
+}
+
+.calculate-button:hover:not(:disabled) {
+    background: #087c73;
+    transform: translateY(-1px);
+    box-shadow: 0 7px 18px rgba(8, 124, 115, .18);
+}
+
+.calculate-button:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+}
+
+
+/* =========================================================
+   CONFIRM BUTTON
+========================================================= */
+
+.confirm-button {
+    width: 100%;
+    height: 47px;
+    margin-top: 9px;
+    border: 0;
+    border-radius: 10px;
+    background: #087c73;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 900;
+    transition: .2s;
+}
+
+.confirm-button:hover:not(:disabled) {
+    background: #066b63;
+    transform: translateY(-1px);
+    box-shadow: 0 7px 18px rgba(8, 124, 115, .22);
+}
+
+.confirm-button:disabled {
+    opacity: .4;
+    cursor: not-allowed;
+}
+
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+
+@media (max-width: 1100px) {
+
+    .booking-layout {
+        grid-template-columns: 380px minmax(0, 1fr);
+    }
+
+    .booking-map {
+        height: 500px;
+    }
+
+}
+
+
+@media (max-width: 900px) {
+
+    .booking-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .booking-card {
+        max-width: none;
+    }
+
+    .booking-map {
+        height: 480px;
+    }
+
+}
+
+
+@media (max-width: 600px) {
+
+    .booking-page {
+        padding: 25px 12px 45px;
+    }
+
+    .booking-header h1 {
+        font-size: 28px;
+    }
+
+    .booking-card,
+    .map-card {
+        padding: 15px;
+        border-radius: 13px;
+    }
+
+    .booking-fields {
+        grid-template-columns: 1fr;
+    }
+
+    .map-selection-buttons {
+        grid-template-columns: 1fr;
+    }
+
+    .booking-map {
+        height: 400px;
+    }
+
+    .route-summary {
+        grid-template-columns: 1fr;
+    }
+
+    .map-mode-indicator {
+        max-width: calc(100% - 20px);
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .location-suggestions {
+        left: 15px;
+        right: 15px;
+    }
+
+}
+
+
+@media (max-width: 400px) {
+
+    .booking-header h1 {
+        font-size: 25px;
+    }
+
+    .booking-map {
+        height: 350px;
+    }
+
+    .gps-status {
+        display: none;
+    }
+
+}
