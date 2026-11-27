@@ -23,8 +23,8 @@ export default function Navbar() {
 
         <nav className="main-nav">
           <Link to="/">Home</Link>
-          <a href="/#about" className="desktop-only">About</a>
-          <a href="/#contact" className="desktop-only">Contact</a>
+          <Link to="/#about" className="desktop-only">About</Link>
+          <Link to="/#contact" className="desktop-only">Contact</Link>
           {user && <Link to="/dashboard">Dashboard</Link>}
 
           {user ? (

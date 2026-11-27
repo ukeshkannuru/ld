@@ -1,0 +1,2 @@
+.delivery-code { display: block; margin-block: 1rem; font-size: 2rem; letter-spacing: .16em; font-variant-numeric: tabular-nums; }
+@media print { .delivery-code-panel { display: none; } }

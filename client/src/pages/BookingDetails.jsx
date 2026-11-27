@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { bookings } from "../services/booking";
 import Map from "../components/Map";
+import DeliveryProof from "../components/DeliveryProof";
 
 const milestones = [
   { key: "REQUESTED", label: "Booking Requested", text: "Your booking request was created." },
@@ -48,6 +49,7 @@ function formatDuration(minutes) {
 }
 
 function highLevelStatus(status) {
+  if (status === "DELIVERED") return "DELIVERED";
   if (["ACCEPTED", "DRIVER_ON_THE_WAY", "ARRIVED_PICKUP", "LOAD_PICKED_UP", "IN_TRANSIT", "ARRIVED_DESTINATION", "DELIVERED"].includes(status)) {
     return "CONFIRMED";
   }
@@ -60,9 +62,26 @@ export default function BookingDetails() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    bookings.get(id).then(setBooking).catch((e) => {
-      setError(e.response?.data?.message || "Unable to load booking details.");
-    });
+    let active = true;
+    let timer;
+    setBooking(null);
+    setError("");
+    async function refresh(initial) {
+      let complete = false;
+      try {
+        const current = await bookings.get(id);
+        if (!active) return;
+        setBooking(current);
+        setError("");
+        complete = ["DELIVERED", "CANCELLED"].includes(current.status);
+      } catch (error) {
+        if (active && initial) setError(error.response?.data?.message || "Unable to load booking details.");
+      } finally {
+        if (active && !complete) timer = setTimeout(() => refresh(false), 15000);
+      }
+    }
+    refresh(true);
+    return () => { active = false; clearTimeout(timer); };
   }, [id]);
 
   const fare = useMemo(() => {
@@ -194,6 +213,7 @@ export default function BookingDetails() {
           </div>
 
           <aside className="booking-side">
+            <DeliveryProof key={booking._id} booking={booking} />
             <section className="panel driver-panel">
               <div className="side-title-row">
                 <h2>Driver &amp; Vehicle Details</h2>
