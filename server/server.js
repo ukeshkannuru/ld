@@ -11,13 +11,17 @@ import booking from "./routes/booking.js";
 import driver from "./routes/driver.js";
 import admin from "./routes/admin.js";
 
+const clientOrigins = [
+  process.env.CLIENT_URL || "http://localhost:5173",
+  ...(process.env.PAGES_CLIENT_ORIGINS || "").split(",").map(origin => origin.trim()).filter(Boolean)
+];
 const app = express();
 
 const server = http.createServer(app);
 
 const io = new Server(server, {
     cors: {
-        origin: process.env.CLIENT_URL || "http://localhost:5173",
+        origin: clientOrigins,
         credentials: true
     }
 });
@@ -26,7 +30,7 @@ app.set("io", io);
 
 app.use(
     cors({
-        origin: process.env.CLIENT_URL || "http://localhost:5173",
+        origin: clientOrigins,
         credentials: true
     })
 );

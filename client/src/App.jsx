@@ -1,4 +1,8 @@
 import React from"react";import{Routes,Route,Navigate}from"react-router-dom";import Navbar from"./components/Navbar";import Protected from"./components/Protected";import Home from"./pages/Home";import Auth from"./pages/Auth";import Dashboard from"./pages/Dashboard";import Account from"./pages/Account";import CreateBooking from"./pages/CreateBooking";import Bookings from"./pages/Bookings";import BookingDetails from"./pages/BookingDetails";import AvailableLoads from"./pages/AvailableLoads";import Trips from"./pages/Trips";import TripDetails from"./pages/TripDetails";import DriverProfile from"./pages/DriverProfile";import AdminDrivers from"./pages/AdminDrivers";import AdminFare from"./pages/AdminFare";function SignInPage({ register = false }) {
+  if (import.meta.env.MODE === "github-pages" && window.location.protocol === "http:" && !window.isSecureContext) {
+    return <main className="section"><h1>Secure sign-in</h1><p>Open the encrypted site to access your bookings.</p>
+      <a className="btn primary" href={register ? "https://load-transporter-client.onrender.com/register" : "https://load-transporter-client.onrender.com/login"}>Continue on HTTPS</a></main>;
+  }
   if (import.meta.env.MODE === "github-pages" && !import.meta.env.VITE_API_URL) {
     return <main className="section"><h1>Booking service offline</h1><p>Sign-in and bookings will be available once the hosted API is connected.</p></main>;
   }

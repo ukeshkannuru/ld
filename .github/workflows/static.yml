@@ -32,7 +32,7 @@ jobs:
       - run: npm ci --prefix client
       - name: Build frontend
         env:
-          VITE_API_URL: ${{ vars.VITE_API_URL }}
+          VITE_API_URL: ${{ vars.VITE_API_URL || 'https://load-transporter-api.onrender.com/api' }}
         run: npm run build --prefix client -- --mode github-pages --base "./"
       - uses: actions/upload-pages-artifact@v4
         with:

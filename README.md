@@ -18,9 +18,9 @@ Once the assigned driver marks arrival at the destination, the customer can gene
 
 ## GitHub Pages
 
-Select **GitHub Actions** in the repository's Pages settings. The Publish Load Transporter workflow builds the frontend on pushes to main or on manual dispatch. Without a hosted API, the landing page is available and sign-in displays the service status.
+Select **GitHub Actions** in the repository's Pages settings. The Publish Load Transporter workflow builds the frontend on pushes to main or on manual dispatch. The workflow defaults to the project's existing Render API at https://load-transporter-api.onrender.com/api. VITE_API_URL overrides this address.
 
-For live bookings, deploy the Express server with MongoDB and a private JWT_SECRET. Set CLIENT_URL on the server to the exact Pages origin (e.g. https://ukesh.me). Set the repository Actions variable VITE_API_URL to the public HTTPS API URL including /api, then rerun the workflow.
+Live bookings require a running API and MongoDB. The existing Render frontend is https://load-transporter-client.onrender.com. Set CLIENT_URL on the server to the primary frontend origin and list additional trusted HTTPS origins in PAGES_CLIENT_ORIGINS. Set the repository Actions variable VITE_API_URL to the public HTTPS API URL including /api, then rerun the workflow.
 
 ## Host the full application
 
