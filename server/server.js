@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 import "dotenv/config";
 import express from "express";
 import cors from "cors";
@@ -39,6 +40,14 @@ app.use("/api/bookings", booking);
 app.use("/api/drivers", driver);
 app.use("/api/admin", admin);
 
+if (process.env.SERVE_CLIENT === "true") {
+  const dist = fileURLToPath(new URL("../client/dist/", import.meta.url));
+  app.use(express.static(dist));
+  app.get(/^(?!\/api(?:\/|$)|\/assets\/|\/socket\.io\/).*/, (req, res, next) => {
+    if (!req.accepts("html")) return next();
+    res.sendFile("index.html", { root: dist });
+  });
+}
 io.on("connection", s =>
     s.on("join-booking", id => id && s.join(`booking:${id}`))
 );

@@ -20,4 +20,10 @@ Once the assigned driver marks arrival at the destination, the customer can gene
 
 Select **GitHub Actions** in the repository's Pages settings. The Publish Load Transporter workflow builds the frontend on pushes to main or on manual dispatch. Without a hosted API, the landing page is available and sign-in displays the service status.
 
-For live bookings, deploy the Express server with MongoDB and a private JWT_SECRET. Set CLIENT_URL on the server to the exact Pages origin (e.g. https://ukeshkannuru.github.io). Set the repository Actions variable VITE_API_URL to the public HTTPS API URL including /api, then rerun the workflow.
+For live bookings, deploy the Express server with MongoDB and a private JWT_SECRET. Set CLIENT_URL on the server to the exact Pages origin (e.g. https://ukesh.me). Set the repository Actions variable VITE_API_URL to the public HTTPS API URL including /api, then rerun the workflow.
+
+## Host the full application
+
+[Deploy Load Transporter on Render](https://render.com/deploy?repo=https://github.com/ukeshkannuru/ld). The blueprint selects a free Node web service, builds React, and serves the frontend and Express API together. Supply your MongoDB Atlas connection string, including the application database name, in Render's private MONGO_URI field. Allow your service's outbound IP addresses in the Atlas project. Render generates JWT_SECRET. The resulting HTTPS service URL serves the full app. The API health check is /api/health.
+
+To connect the Pages frontend, set the GitHub Actions repository variable VITE_API_URL to the HTTPS Render service URL with /api appended. Set CLIENT_URL on Render to the HTTPS origin of the Pages site and rerun Publish Load Transporter.
